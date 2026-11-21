@@ -55,12 +55,13 @@ export function ItemPage(){const {id}=useParams(),{items,user,favs,toggleFav}=us
 
 export function Checkout(){const {id}=useParams(),[q]=useSearchParams(),{items,user,placeOrder}=useApp(),nav=useNavigate()
  const item=items.find(x=>x.id===+id),[type,setType]=useState(q.get('type')||'rent'),[from,setFrom]=useState(q.get('from')||''),[to,setTo]=useState(q.get('to')||'')
- const [phone,setPhone]=useState(''),[note,setNote]=useState(''),[name,setName]=useState(user.name),[err,setErr]=useState(null)
+ const [phone,setPhone]=useState(''),[note,setNote]=useState(''),[name,setName]=useState(user.name),[err,setErr]=useState(null),[sending,setSending]=useState(false)
  if(!item)return <p className="wrap sec">Вещь не найдена</p>
  const d=from&&to&&to>=from?days(from,to):0,total=type==='rent'?d*item.rent:item.sale
- const submit=e=>{e.preventDefault();setErr(null)
+ const submit=async e=>{e.preventDefault();setErr(null)
   if(type==='rent'&&!d)return setErr({msg:'Выберите корректные даты аренды.'})
-  const r=placeOrder({itemId:item.id,type,from,to,phone,note,total:total||0});if(r.ok)nav('/my-orders');else setErr({msg:'Эти даты заняты. Ближайшие свободные:',slots:r.slots})}
+  setSending(true);const r=await placeOrder({itemId:item.id,type,from:type==='rent'?from:undefined,to:type==='rent'?to:undefined,name,phone,note});setSending(false)
+  if(r.ok)nav('/my-orders');else setErr(r.slots?{msg:'Эти даты заняты. Ближайшие свободные:',slots:r.slots}:{msg:r.msg})}
  return <form className="wrap sec co" onSubmit={submit}><h1>Оформление заказа</h1>
   <div className="box"><h3>Ваш заказ</h3><div className="mini"><Photo shot={shots(item)[0]} item={item} v={item.id}/><div><b>{item.name}</b><br/><small>Арт. {item.article} · Размер {item.size}</small></div></div>
    <div className="seg"><button type="button" className={type==='rent'?'on':''} onClick={()=>setType('rent')}>Аренда</button><button type="button" className={type==='sale'?'on':''} disabled={item.status==='sold'} onClick={()=>setType('sale')}>Покупка</button></div>
@@ -72,7 +73,7 @@ export function Checkout(){const {id}=useParams(),[q]=useSearchParams(),{items,u
    <div className="box"><h3>Итог</h3><p>{type==='rent'?`Аренда (${d} дн.)`:'Покупка'}</p><p className="total">{money(total||0)}</p>
    <p><small>Предоплата (30%): {money(Math.round((total||0)*0.3))}</small><br/><small>Реквизиты для предоплаты пришлёт менеджер в WhatsApp.</small></p>
    {err&&<div className="err">{err.msg}{err.slots?.map(([a,b])=><button type="button" key={a} className="btn sm out" onClick={()=>{setFrom(a);setTo(b);setErr(null)}}>{a} — {b}</button>)}</div>}
-   <button className="btn full">Подтвердить заказ</button></div></div></form>}
+   <button className="btn full" disabled={sending}>{sending?'Отправка…':'Подтвердить заказ'}</button></div></div></form>}
 
 export function MyOrders(){const {orders,items,user}=useApp(),[f,setF]=useState('')
  const list=orders.filter(o=>o.userId===user.id&&(!f||o.type===f))
@@ -85,7 +86,7 @@ export function Auth({register}){const {items,login,register:reg}=useApp(),nav=u
  const imgs=items.map(i=>shots(i)[0]).filter(s=>s.src).slice(0,4)
  useEffect(()=>{if(imgs.length<2)return;const t=setInterval(()=>setK(x=>(x+1)%imgs.length),5500);return()=>clearInterval(t)},[imgs.length])
  const go=ok=>ok?nav(loc.state?.from||'/',{replace:true}):setErr(register?'Этот email уже зарегистрирован.':'Неверный email или пароль.')
- const submit=e=>{e.preventDefault();go(register?reg(f.name,f.email,f.password):login(f.email,f.password))}
+ const submit=async e=>{e.preventDefault();setErr('');go(await (register?reg(f.name,f.email,f.password):login(f.email,f.password)))}
  const set=k=>e=>setF({...f,[k]:e.target.value})
  return <div className="auth"><div className="auth-img">{imgs.map((s,j)=><img key={s.src} src={s.src} alt="" className={j===k?'on':''}/>)}<div className="auth-cap"><Mark size={56}/><b>Kyz Uzatu</b><p>Каждая девушка достойна сказочной свадьбы</p></div></div>
   <form className="auth-form" onSubmit={submit}><h1>{register?'Регистрация':'Добро пожаловать'}</h1><p className="muted">{register?'Создайте аккаунт, чтобы бронировать платья':'Войдите, чтобы увидеть свои заказы и избранное'}</p>
@@ -94,7 +95,7 @@ export function Auth({register}){const {items,login,register:reg}=useApp(),nav=u
   <label>Пароль<input type="password" required minLength={4} value={f.password} onChange={set('password')}/></label>
   {err&&<div className="err">{err}</div>}<button className="btn full">{register?'Создать аккаунт':'Войти'}</button>
   <p className="muted">{register?<>Уже есть аккаунт? <Link to="/login">Войти</Link></>:<>Нет аккаунта? <Link to="/register">Зарегистрироваться</Link></>}</p>
-  {!register&&<div className="demo"><small>Демо-вход:</small>{[['Клиент','client@kyz.kz'],['Менеджер','manager@kyz.kz'],['Владелец','owner@kyz.kz']].map(([l,e])=><button type="button" key={e} className="btn sm out" onClick={()=>go(login(e,'1234'))}>{l}</button>)}</div>}</form></div>}
+  </form></div>}
 
 function Orders(){const {orders,items,users,setOrderStatus,markPaid}=useApp(),[f,setF]=useState(''),[q,setQ]=useState('')
  const nm=o=>items.find(i=>i.id===o.itemId).name,list=orders.filter(o=>(!f||o.status===f)&&nm(o).toLowerCase().includes(q.toLowerCase()))
@@ -118,20 +119,22 @@ function ItemsTable({onEdit}){const {items,orders,setItemStatus,deleteItem}=useA
  <div className="tw"><table><thead><tr><th>Платье</th><th>Арт.</th><th>Размер</th><th>Фото</th><th>Статус</th><th>Действия</th></tr></thead><tbody>{items.map(i=><tr key={i.id}><td data-l="Платье" className="thumbrow"><Photo shot={shots(i)[0]} item={i}/>{i.name}</td><td data-l="Арт.">{i.article}</td><td data-l="Размер">{i.size}</td><td data-l="Фото">{i.photos?.length||0}</td><td data-l="Статус"><StatusBadge s={i.status}/></td>
   <td data-l="Действия" className="acts">{NEXT[i.status]&&<button className="btn sm" onClick={()=>setItemStatus(i.id,NEXT[i.status])}>→ {ST[NEXT[i.status]][0]}</button>}<button className="btn sm out" onClick={()=>onEdit(i)}>Изменить</button><button className="btn sm out danger" onClick={()=>del(i)}>Удалить</button></td></tr>)}</tbody></table></div></>}
 
-function Clients(){const {users,orders}=useApp()
- return <div className="tw"><table><thead><tr><th>Имя</th><th>Email</th><th>Роль</th><th>Заказов</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td data-l="Имя">{u.name}</td><td data-l="Email">{u.email}</td><td data-l="Роль">{{client:'Клиент',manager:'Менеджер',owner:'Владелец'}[u.role]}</td><td data-l="Заказов">{orders.filter(o=>o.userId===u.id).length}</td></tr>)}</tbody></table></div>}
+function Clients(){const {users,orders,user,setUserRole}=useApp(),R={client:'Клиент',manager:'Менеджер',owner:'Владелец'}
+ return <div className="tw"><table><thead><tr><th>Имя</th><th>Email</th><th>Роль</th><th>Заказов</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td data-l="Имя">{u.name}</td><td data-l="Email">{u.email}</td><td data-l="Роль">{user.role==='owner'&&u.id!==user.id?<select value={u.role} onChange={e=>setUserRole(u.id,e.target.value)}>{Object.entries(R).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>:R[u.role]}</td><td data-l="Заказов">{orders.filter(o=>o.userId===u.id).length}</td></tr>)}</tbody></table></div>}
 
-const MON=['Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт'],RENT=[12,18,15,24,30,28,35,42],SALE=[4,6,5,9,8,12,10,15]
-function Analytics(){const {items,orders,resetData}=useApp()
+// Последние 8 месяцев: ключ YYYY-MM и подпись
+const months=()=>{const d=new Date();return Array.from({length:8},(_,i)=>{const m=new Date(d.getFullYear(),d.getMonth()-7+i,1);return[`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}`,m.toLocaleDateString('ru-RU',{month:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase())]})}
+function Analytics(){const {items,orders}=useApp(),MON=months()
  const act=orders.filter(o=>o.status!=='cancelled'),pr=o=>items.find(i=>i.id===o.itemId)
  const rentSum=act.filter(o=>o.type==='rent').reduce((s,o)=>s+days(o.from,o.to)*pr(o).rent,0),saleSum=act.filter(o=>o.type==='sale').reduce((s,o)=>s+pr(o).sale,0)
  const pop=items.map(i=>[i,orders.filter(o=>o.itemId===i.id).length]).sort((a,b)=>b[1]-a[1]).slice(0,4)
  const stats=[['Всего заказов',orders.length],['Платьев в аренде',items.filter(i=>i.status==='rented').length],['Выручка (аренда)',money(rentSum)],['Выручка (продажи)',money(saleSum)],['Предоплат получено',money(act.filter(o=>o.paid).reduce((s,o)=>s+(o.prepay||0),0))]]
- const line=(a,c)=><polyline fill="none" stroke={c} strokeWidth="2.5" points={a.map((v,i)=>`${25+i*50},${140-v*3}`).join(' ')}/>
+ const per=t=>MON.map(([k])=>act.filter(o=>o.type===t&&((o.from||o.createdAt||'').slice(0,7)===k)).length),RENT=per('rent'),SALE=per('sale'),top=Math.max(1,...RENT,...SALE)
+ const line=(a,c)=><polyline fill="none" stroke={c} strokeWidth="2.5" points={a.map((v,i)=>`${25+i*50},${140-v/top*110}`).join(' ')}/>
  return <><div className="stats">{stats.map(([l,v])=><div className="box" key={l}><small>{l}</small><b>{v}</b></div>)}</div>
- <div className="two"><div className="box"><h3>Динамика заказов</h3><svg viewBox="0 0 400 165" className="chart" role="img" aria-label="График заказов">{[20,50,80,110,140].map(y=><line key={y} x1="10" x2="390" y1={y} y2={y} stroke="#E5DCD0"/>)}{line(RENT,'#A97593')}{line(SALE,'#B8935A')}{MON.map((m,i)=><text key={m} x={25+i*50} y="160" fontSize="11" textAnchor="middle" fill="#6B7280">{m}</text>)}</svg>
-  <small><span className="dot" style={{background:'#A97593'}}/>Аренда <span className="dot" style={{background:'#B8935A'}}/>Продажа (демо-данные)</small></div>
- <div className="box"><h3>Популярные платья</h3>{pop.map(([i,c])=><div className="thumbrow pop" key={i.id}><Photo shot={shots(i)[0]} item={i} v={i.id}/><span>{i.name}</span><b>{c} заказ.</b></div>)}</div></div><p className="muted">Данные сохраняются в браузере. <button className="btn sm out" onClick={()=>window.confirm('Сбросить все данные к начальным?')&&resetData()}>Сбросить демо-данные</button></p></>}
+ <div className="two"><div className="box"><h3>Динамика заказов</h3><svg viewBox="0 0 400 165" className="chart" role="img" aria-label="График заказов">{[20,50,80,110,140].map(y=><line key={y} x1="10" x2="390" y1={y} y2={y} stroke="#E5DCD0"/>)}{line(RENT,'#A97593')}{line(SALE,'#B8935A')}{MON.map(([k,m],i)=><text key={k} x={25+i*50} y="160" fontSize="11" textAnchor="middle" fill="#6B7280">{m}</text>)}</svg>
+  <small><span className="dot" style={{background:'#A97593'}}/>Аренда <span className="dot" style={{background:'#B8935A'}}/>Продажа</small></div>
+ <div className="box"><h3>Популярные платья</h3>{pop.map(([i,c])=><div className="thumbrow pop" key={i.id}><Photo shot={shots(i)[0]} item={i} v={i.id}/><span>{i.name}</span><b>{c} заказ.</b></div>)}</div></div></>}
 
 function ItemForm({edit,done}){const {addItem,updateItem}=useApp()
  const init=edit?{name:edit.name,size:edit.size,color:edit.color==='—'?'':edit.color,rent:edit.rent,sale:edit.sale,desc:edit.desc||'',status:edit.status}:{name:'',size:'S',color:'',rent:'',sale:'',desc:'',status:'available'}

@@ -1,0 +1,46 @@
+// Backend Kyz Uzatu: Java 17+ · Spring Boot · PostgreSQL
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'kz.kyzuzatu'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'        // REST API
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // работа с БД (Hibernate)
+    implementation 'org.springframework.boot:spring-boot-starter-security'   // роли и доступ
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'                         // JWT
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    runtimeOnly 'org.postgresql:postgresql'                                  // драйвер PostgreSQL
+    runtimeOnly 'com.h2database:h2'                                          // запасная встроенная БД (профиль h2)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+bootJar {
+    archiveFileName = 'kyz-uzatu.jar'
+}
+
+jar {
+    enabled = false
+}
+
+bootRun {
+    workingDir = projectDir
+    jvmArgs = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8']
+}

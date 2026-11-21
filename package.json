@@ -1,4 +1,14 @@
-{"name":"kyz-uzatu","private":true,"version":"1.0.0","type":"module",
-"scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},
+{"name":"kyz-uzatu","private":true,"version":"3.0.0","type":"module",
+"scripts":{
+"setup":"npm install && node scripts/backend.js build",
+"dev":"concurrently -k -n api,web -c magenta,cyan \"node scripts/backend.js dev\" \"vite\"",
+"dev:host":"concurrently -k -n api,web -c magenta,cyan \"node scripts/backend.js dev\" \"vite --host\"",
+"dev:web":"vite",
+"dev:api":"node scripts/backend.js dev",
+"build":"vite build",
+"start":"vite build && node scripts/backend.js start",
+"user":"node scripts/backend.js user",
+"db:reset":"node scripts/backend.js reset",
+"preview":"vite preview"},
 "dependencies":{"react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^6.26.0","qrcode.react":"^4.1.0","html5-qrcode":"^2.3.8"},
-"devDependencies":{"@vitejs/plugin-react":"^4.3.1","vite":"^5.4.0"}}
+"devDependencies":{"@vitejs/plugin-react":"^4.3.1","concurrently":"^9.1.0","vite":"^5.4.0"}}
