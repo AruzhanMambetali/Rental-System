@@ -45,17 +45,23 @@
 |---|---|
 | ![Главная](docs/screenshots/home.jpg) | ![Каталог](docs/screenshots/catalog.jpg) |
 
-| Страница платья | Оформление заказа |
+| Календарь доступности | Конфликт дат: сервер предлагает свободные даты |
 |---|---|
 | ![Платье](docs/screenshots/item.jpg) | ![Заказ](docs/screenshots/checkout.jpg) |
 
-| Панель менеджера | Панель владельца |
+| Панель менеджера | Уведомление о новом заказе |
 |---|---|
-| ![Менеджер](docs/screenshots/manager.jpg) | ![Владелец](docs/screenshots/admin.jpg) |
+| ![Менеджер](docs/screenshots/manager.jpg) | ![Уведомления](docs/screenshots/notifications.jpg) |
 
-| Вход | Мобильная версия |
+| Панель владельца — аналитика | Вход |
 |---|---|
-| ![Вход](docs/screenshots/login.jpg) | ![Мобильная](docs/screenshots/mobile.jpg) |
+| ![Владелец](docs/screenshots/admin.jpg) | ![Вход](docs/screenshots/login.jpg) |
+
+**Мобильная версия:** календарь, оформление заказа и конфликт дат
+
+![Мобильная](docs/screenshots/mobile.jpg)
+
+Полная документация со всеми экранами (веб и мобильная версия, все роли), архитектурой, схемой БД и API: [`docs/Rental-system .docx`](docs/Rental-system%20.docx).
 
 ## Возможности
 
@@ -328,6 +334,7 @@ kyz-uzatu/
 | Ошибка Cloudflare **502 Bad gateway** | Туннель работает, но сервер на компьютере не запущен или упал — посмотрите окно с `npm start`. |
 | `cloudflared` не найден сразу после установки | Откройте новое окно PowerShell (или обновите PATH в текущем). |
 | `Не найдена Java` | `winget install -e --id Microsoft.OpenJDK.21`, затем новое окно терминала. |
+| Камера в QR-сканере не открывается | Камера доступна только по **https** (адрес туннеля) или на `localhost` и только в обычном браузере (Chrome, Safari), не во встроенном браузере Telegram/WhatsApp. Разрешите доступ к камере в настройках сайта. Бирки печатайте с адреса туннеля — он записывается в QR. |
 | Хочется без PostgreSQL | `$env:SPRING_PROFILES_ACTIVE="h2"; npm start` — встроенная база в файле `backend/data/`. |
 
 ## Планы развития
