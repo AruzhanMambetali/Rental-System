@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+docs
+backend/build
+backend/.gradle
+backend/uploads
+backend/data
+backend/.jwt-secret
+_to_delete
+*.log

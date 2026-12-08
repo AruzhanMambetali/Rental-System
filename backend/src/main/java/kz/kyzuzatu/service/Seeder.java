@@ -9,6 +9,7 @@ import kz.kyzuzatu.domain.User;
 import kz.kyzuzatu.repo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
@@ -36,9 +37,11 @@ public class Seeder implements CommandLineRunner {
     private final NotificationRepository notifications;
     private final PasswordEncoder encoder;
     private final ObjectMapper mapper;
+    private final String seedPassword;
 
     public Seeder(UserRepository users, ItemRepository items, PhotoRepository photos, OrderRepository orders,
-                  PaymentRepository payments, NotificationRepository notifications, PasswordEncoder encoder, ObjectMapper mapper) {
+                  PaymentRepository payments, NotificationRepository notifications, PasswordEncoder encoder, ObjectMapper mapper,
+                  @Value("${app.seed-password:1234}") String seedPassword) {
         this.users = users;
         this.items = items;
         this.photos = photos;
@@ -47,6 +50,7 @@ public class Seeder implements CommandLineRunner {
         this.notifications = notifications;
         this.encoder = encoder;
         this.mapper = mapper;
+        this.seedPassword = seedPassword;
     }
 
     @Override
@@ -75,7 +79,7 @@ public class Seeder implements CommandLineRunner {
         Map<Long, User> userById = new HashMap<>();
         for (JsonNode u : root.get("users")) {
             User user = users.save(new User(u.get("name").asText(), u.get("email").asText(),
-                    encoder.encode(u.get("password").asText()), u.get("role").asText()));
+                    encoder.encode(seedPassword), u.get("role").asText()));
             userById.put(u.get("id").asLong(), user);
         }
         Map<Long, Item> itemById = new HashMap<>();
